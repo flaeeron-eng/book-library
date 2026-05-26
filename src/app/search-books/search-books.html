@@ -1,0 +1,55 @@
+<div class="search-container">
+  <input #searchInput type="text" placeholder="Введите название книги или автора...">
+  <button (click)="Search(searchInput.value)">Найти</button>
+</div>
+
+<hr>
+
+@if (isLoading()) {
+  <div class="loader">
+    <p>⏳ Загрузка данных, пожалуйста, подождите...</p>
+  </div>
+}
+
+@if (!isLoading()) {
+
+  @if (searchQuery().trim() !== '') {
+    
+    @if (booksResult(); as response) {
+      <h3>Результаты поиска по запросу "{{ searchQuery() }}" (Найдено: {{ response.numFound }})</h3>
+      
+      <div class="books-grid">
+        @for (book of response.docs; track book.key) {
+          <div class="book-card">
+            <img [src]="getCover(book.cover_i)" [alt]="book.title" class="book-cover">
+            <div class="book-info">
+              <h4>{{ book.title }}</h4>
+              <p>Год: {{ book.first_publish_year || 'Неизвестно' }}</p>
+              <p>Автор: {{ book.author_name ? book.author_name[0] : 'Автор не указан' }}</p>
+            </div>
+          </div>
+        } @empty {
+          <p>По вашему запросу ничего не найдено 🤷‍♂️</p>
+        }
+      </div>
+    }
+
+  } @else {
+
+    <h3>🔥 Популярные книги сегодня</h3>
+    
+    <div class="books-grid">
+      @for (book of popularBooks(); track book.key) {
+        <div class="book-card">
+          <img [src]="getCover(book.cover_i)" [alt]="book.title" class="book-cover">
+          <div class="book-info">
+            <h4>{{ book.title }}</h4>
+            <p>Год: {{ book.first_publish_year || '—' }}</p>
+            <p>Автор: {{ book.author_name ? book.author_name[0] : '—' }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+  }
+}
